@@ -13,13 +13,14 @@ export const chisla = (D) => D.map((t, i) => (D[i + 1] && new Date(D[i + 1]).get
 export const raboty = (m, god, kultury = KULTURY) =>
   kultury.flatMap((k) => sroki(k, m).map((r) => ({ k, chto: r.chto, s: Date.UTC(god, 0, r.s), po: Date.UTC(god, 0, r.po) })));
 
-/** pora - окно открыто сегодня, скорее закроется - выше; skoro - откроется за dney дней. */
+/** pora - окно открыто сегодня, скорее закроется - выше; skoro - откроется за dney дней; proshlo - закрылось не больше недели назад: работу могла задержать погода. */
 export function sejchas(m, den, dney = 30, kultury = KULTURY) {
   const g = new Date(den).getUTCFullYear();
   const R = [...raboty(m, g, kultury), ...raboty(m, g + 1, kultury)];
   return {
     pora: R.filter((r) => r.s <= den && den <= r.po).sort((a, b) => a.po - b.po),
     skoro: R.filter((r) => r.s > den && r.s <= den + dney * SUTKI).sort((a, b) => a.s - b.s),
+    proshlo: R.filter((r) => r.po < den && den <= r.po + 7 * SUTKI),
   };
 }
 
@@ -33,8 +34,8 @@ export function udachnye(r, den, chas, skolko = 4) {
   return d;
 }
 
-/** Файл .ics: по напоминанию на начало каждой работы, в 9 утра. */
-export function ics(R, imyaMesta, chas) {
+/** Файл .ics: по напоминанию на начало каждой работы, в 9 утра. Сам срок в телефоне по прогнозу не сдвинется, поэтому в напоминании ссылка на этот день сайта. */
+export function ics(R, imyaMesta, chas, adres) {
   const enc = new TextEncoder();
   const slozhit = (s) => {
     // строка файла не длиннее 75 байт, продолжение начинается с пробела
@@ -54,7 +55,7 @@ export function ics(R, imyaMesta, chas) {
     L.push('BEGIN:VEVENT', `UID:${r.k.id}-${r.chto}-${data(r.s)}@kalendar-sadovoda`, `DTSTAMP:${data(Date.now())}T000000Z`,
       `DTSTART;VALUE=DATE:${data(r.s)}`, `DTEND;VALUE=DATE:${data(r.s + SUTKI)}`,
       `SUMMARY:${chistyy(`${r.k.imya}: ${NAZVANIYA[r.chto]}`)}`,
-      `DESCRIPTION:${chistyy(`${imyaMesta}. Срок: ${chislo(r.s)} – ${chislo(r.po)}.${u.length ? ` Удачные дни по Луне: ${chisla(u)}.` : ''}`)}`,
+      `DESCRIPTION:${chistyy(`${imyaMesta}. Срок: ${chislo(r.s)} – ${chislo(r.po)}.${u.length ? ` Удачные дни по Луне: ${chisla(u)}.` : ''} Подходит ли погода: ${adres}#${new Date(r.s).toISOString().slice(0, 10)}`)}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${chistyy(r.k.imya)}`, 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
   }
   L.push('END:VCALENDAR');

@@ -14,14 +14,15 @@ const V_TEPLICU = { teplo: (m) => (m.tv10 || m.tv8 + 12) + 3, zhara: (m) => (m.t
 const yug = (m) => m.iyul >= 23; // жаркое лето: поздняя капуста сажается под осень
 
 // rass - возраст рассады в днях [от, до]; st - стойкость; tepl - растят и в теплице; posev - прямой посев в грунт; osen - посадка осенью; svet - семена не засыпают
+// t - средняя за сутки: пока холоднее, в грунт рано (у посадки осенью - пока теплее), по ней сверяемся с прогнозом: pogoda.js. Огурцам, кабачкам и тыкве нужна почва 15, но в мае она теплее воздуха
 const K = (id, imya, vid, gr, x) => ({ id, imya, vid, gr, ...x });
 export const KULTURY = [
   K('tomat', 'Томаты', 'овощи', 'plod', { rass: [55, 70], st: 'teplo', tepl: true }),
   K('perec', 'Перец сладкий', 'овощи', 'plod', { rass: [70, 90], st: 'zhara', tepl: true }),
   K('baklazhan', 'Баклажаны', 'овощи', 'plod', { rass: [72, 92], st: 'zhara', tepl: true }),
-  K('ogurec', 'Огурцы', 'овощи', 'plod', { rass: [22, 30], st: 'zhara', tepl: true, posev: (m) => [V_GRUNT.teplo(m), V_GRUNT.teplo(m) + 16] }),
-  K('kabachok', 'Кабачки', 'овощи', 'plod', { rass: [20, 28], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 14] }),
-  K('tykva', 'Тыква', 'овощи', 'plod', { rass: [20, 30], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 10] }),
+  K('ogurec', 'Огурцы', 'овощи', 'plod', { t: 13, rass: [22, 30], st: 'zhara', tepl: true, posev: (m) => [V_GRUNT.teplo(m), V_GRUNT.teplo(m) + 16] }),
+  K('kabachok', 'Кабачки', 'овощи', 'plod', { t: 13, rass: [20, 28], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 14] }),
+  K('tykva', 'Тыква', 'овощи', 'plod', { t: 13, rass: [20, 30], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 10] }),
   K('arbuz', 'Арбузы', 'овощи', 'plod', { rass: [28, 38], st: 'zhara', tepl: true }),
   K('dynya', 'Дыни', 'овощи', 'plod', { rass: [28, 38], st: 'zhara', tepl: true }),
   K('kapusta-rannyaya', 'Капуста ранняя', 'овощи', 'list', { rass: [40, 55], st: 'holod' }),
@@ -29,19 +30,19 @@ export const KULTURY = [
   K('cvetnaya-kapusta', 'Цветная капуста', 'овощи', 'list', { rass: [38, 50], st: 'holod', vys: (m) => [V_GRUNT.holod(m) + 2, V_GRUNT.holod(m) + 18] }),
   K('brokkoli', 'Брокколи', 'овощи', 'list', { rass: [35, 45], st: 'holod', vys: (m) => [V_GRUNT.holod(m) + 2, V_GRUNT.holod(m) + 18] }),
   K('luk-iz-semyan', 'Лук из семян', 'овощи', 'koren', { rass: [60, 75], st: 'holod' }),
-  K('luk-sevok', 'Лук-севок', 'овощи', 'koren', { posadka: (m) => [m.tv8 - 3, m.tv8 + 15] }),
+  K('luk-sevok', 'Лук-севок', 'овощи', 'koren', { t: 5, posadka: (m) => [m.tv8 - 3, m.tv8 + 15] }),
   K('luk-porey', 'Лук-порей', 'овощи', 'list', { rass: [60, 80], st: 'holod' }),
-  K('chesnok-ozimyy', 'Чеснок озимый', 'овощи', 'koren', { osen: (m) => [m.to10 - 8, m.to8 + 9] }),
-  K('morkov', 'Морковь', 'овощи', 'koren', { posev: (m) => [m.tv5 + 8, m.tv5 + 35] }),
-  K('svekla', 'Свёкла', 'овощи', 'koren', { posev: (m) => [m.tv8 + 5, m.tv8 + 30] }),
-  K('kartofel', 'Картофель', 'овощи', 'koren', { posadka: (m) => [m.tv8 + 5, m.tv8 + 30] }),
-  K('redis', 'Редис', 'овощи', 'koren', { posev: (m) => [m.tv5, m.tv5 + 30] }),
-  K('goroh', 'Горох', 'овощи', 'plod', { posev: (m) => [m.tv5 + 5, m.tv5 + 33] }),
-  K('fasol', 'Фасоль', 'овощи', 'plod', { posev: (m) => [V_GRUNT.teplo(m) - 5, V_GRUNT.teplo(m) + 14] }),
-  K('kukuruza', 'Кукуруза', 'овощи', 'plod', { posev: (m) => [Math.max(m.v2_75, m.tv12), Math.max(m.v2_75, m.tv12) + 16] }),
-  K('ukrop', 'Укроп', 'зелень', 'list', { posev: (m) => [m.tv5, m.tv5 + 70] }),
-  K('petrushka', 'Петрушка', 'зелень', 'list', { posev: (m) => [m.tv5, m.tv5 + 40] }),
-  K('salat', 'Салат', 'зелень', 'list', { posev: (m) => [m.tv5 + 5, m.tv5 + 65] }),
+  K('chesnok-ozimyy', 'Чеснок озимый', 'овощи', 'koren', { t: 12, osen: (m) => [m.to10 - 8, m.to8 + 9] }),
+  K('morkov', 'Морковь', 'овощи', 'koren', { t: 5, posev: (m) => [m.tv5 + 8, m.tv5 + 35] }),
+  K('svekla', 'Свёкла', 'овощи', 'koren', { t: 5, posev: (m) => [m.tv8 + 5, m.tv8 + 30] }),
+  K('kartofel', 'Картофель', 'овощи', 'koren', { t: 7, posadka: (m) => [m.tv8 + 5, m.tv8 + 30] }),
+  K('redis', 'Редис', 'овощи', 'koren', { t: 5, posev: (m) => [m.tv5, m.tv5 + 30] }),
+  K('goroh', 'Горох', 'овощи', 'plod', { t: 5, posev: (m) => [m.tv5 + 5, m.tv5 + 33] }),
+  K('fasol', 'Фасоль', 'овощи', 'plod', { t: 13, posev: (m) => [V_GRUNT.teplo(m) - 5, V_GRUNT.teplo(m) + 14] }),
+  K('kukuruza', 'Кукуруза', 'овощи', 'plod', { t: 10, posev: (m) => [Math.max(m.v2_75, m.tv12), Math.max(m.v2_75, m.tv12) + 16] }),
+  K('ukrop', 'Укроп', 'зелень', 'list', { t: 5, posev: (m) => [m.tv5, m.tv5 + 70] }),
+  K('petrushka', 'Петрушка', 'зелень', 'list', { t: 5, posev: (m) => [m.tv5, m.tv5 + 40] }),
+  K('salat', 'Салат', 'зелень', 'list', { t: 3, posev: (m) => [m.tv5 + 5, m.tv5 + 65] }),
   K('bazilik', 'Базилик', 'зелень', 'list', { rass: [40, 50], st: 'zhara' }),
   K('selderey', 'Сельдерей корневой', 'овощи', 'koren', { rass: [70, 85], st: 'polu' }),
   K('klubnika', 'Клубника из семян', 'ягоды', 'plod', { rass: [85, 115], st: 'polu', svet: true }),
@@ -67,7 +68,7 @@ export const KULTURY = [
   K('lvinyy-zev', 'Львиный зев', 'цветы', 'cvet', { rass: [65, 85], st: 'polu', svet: true }),
   K('ageratum', 'Агератум', 'цветы', 'cvet', { rass: [60, 75], st: 'teplo', svet: true }),
   K('salviya', 'Сальвия', 'цветы', 'cvet', { rass: [65, 80], st: 'teplo' }),
-  K('tyulpany', 'Тюльпаны', 'цветы', 'koren', { osen: (m) => [m.to10 - 18, m.to8 + 3] }),
+  K('tyulpany', 'Тюльпаны', 'цветы', 'koren', { t: 13, osen: (m) => [m.to10 - 18, m.to8 + 3] }),
 ];
 
 /** Все работы с культурой в этом месте: [{chto, s, po}] - дни года; посев на рассаду может начаться в прошлом году (день меньше 1). */

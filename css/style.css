@@ -44,7 +44,7 @@ h1 span { display: block; font-weight: 400; font-size: 1rem; color: #d3e3d5; }
 .l-sov { display: grid; gap: .35rem; margin-top: .8rem; text-align: left; font-size: .9375rem; line-height: 1.3; }
 .l-sov li { display: grid; grid-template-columns: 1.6rem 1fr; gap: .5rem; align-items: center; }
 .l-pogoda { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--lin); font-size: .9375rem; line-height: 1.35; }
-.moroz { display: block; margin-top: .4rem; padding: .45rem .6rem; background: #d9ecf5; color: #11465f; font-weight: 700; border-radius: .4rem; }
+.moroz, .zhara { display: block; margin-top: .4rem; padding: .45rem .6rem; background: #d9ecf5; color: #11465f; font-weight: 700; border-radius: .4rem; } .zhara { background: #fbe3c4; color: #6f3600; }
 .otorvan { position: absolute; pointer-events: none; z-index: 2; animation: otryv .42s ease-in forwards; }
 @keyframes otryv { to { transform: translate(18%, 70%) rotate(16deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .otorvan { display: none; } html { scroll-behavior: auto; } }
@@ -66,6 +66,8 @@ h3 { font-size: 1.125rem; margin: 1.75rem 0 .25rem; }
 .delo .srok { grid-column: 1; color: var(--ser); font-size: .9375rem; }
 .delo .shkala { grid-column: 1 / -1; position: relative; height: .5rem; margin-top: .45rem; border-radius: 1rem; background: color-mix(in srgb, var(--c) 22%, #fff); }
 .delo .shkala i { position: absolute; inset: 0 auto 0 0; border-radius: 1rem; background: var(--c); }
+.pogoda { grid-column: 1 / -1; margin-top: .5rem; font-size: .9375rem; line-height: 1.5; }
+.pogoda b { font-size: inherit; padding: .1rem .45rem .15rem; border-radius: .35rem; background: #d9ecf5; color: #11465f; box-decoration-break: clone; -webkit-box-decoration-break: clone; } .p1 b { background: #fbe3c4; color: #6f3600; } .p2 b { background: var(--horosho); color: var(--horosho-t); }
 .moe { align-self: start; grid-row: 1 / 3; grid-column: 2; border: 1px solid var(--lin); background: #fff; border-radius: 2rem; padding: .35rem .9rem; font-size: .9375rem; min-height: 2.75rem; }
 .moe[aria-pressed=true] { background: var(--stena); border-color: var(--stena); color: #fff; }
 
