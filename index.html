@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лунный календарь садовода на сегодня: что сеять и сажать в вашем городе</title>
+<meta name="description" content="Что пора сеять и сажать сегодня именно у вас: лунные дни, заморозки и прогноз погоды для 4 700 городов и посёлков. Бесплатно, без регистрации.">
+<meta name="theme-color" content="#2d5440">
+<link rel="canonical" href="https://xn--80aaajfox6a4an4i.xn--p1ai/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://xn--80aaajfox6a4an4i.xn--p1ai/">
+<meta property="og:title" content="Лунный календарь садовода: что сеять и сажать в вашем городе">
+<meta property="og:description" content="Сроки посева и посадки для вашего города по заморозкам и погоде, удачные дни по Луне на 2027 год.">
+<meta property="og:image" content="https://xn--80aaajfox6a4an4i.xn--p1ai/ikonki/oblozhka.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikonki/ikonka.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikonki/ikonka-192.png">
+<link rel="preload" href="shrifty/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="stena">
+  <div class="shapka">
+    <h1>Лунный календарь садовода <span>по погоде вашего города</span></h1>
+    <button class="gde" id="gde" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.6 7-13a7 7 0 1 0-14 0c0 5.400 7 13 7 13Zm0-10.200a2.800 2.800 0 1 1 0-5.600 2.800 2.800 0 0 1 0 5.600Z"/></svg><span id="gde-imya">Москва</span><small>сменить место</small></button>
+  </div>
+  <div class="gvozd" id="gvozd">
+    <article class="listok" id="listok" aria-live="polite"><noscript><p>Календарь считает всё прямо на вашем устройстве, поэтому ему нужен включённый JavaScript.</p></noscript></article>
+  </div>
+  <div class="listat"><button id="nazad" type="button"></button><button id="segodnya" type="button">Сегодня</button><button id="vpered" type="button"></button></div>
+</header>
+
+<main>
+  <section aria-labelledby="z-pora">
+    <h2 id="z-pora">Что пора делать</h2>
+    <p class="podpis" id="klimat"></p>
+    <ul class="dela" id="pora"></ul>
+    <h3 id="z-skoro">Скоро</h3>
+    <ul class="dela" id="skoro"></ul>
+    <p class="podpis"><a href="kultury/">Когда что сеять: все 52 культуры одной таблицей</a></p>
+  </section>
+
+  <section aria-labelledby="z-mesyac">
+    <div class="ryad">
+      <h2 id="z-mesyac">Луна по дням</h2>
+      <div class="listalka"><button id="mes-nazad" type="button" aria-label="Предыдущий месяц">‹</button><b id="mes-imya"></b><button id="mes-vpered" type="button" aria-label="Следующий месяц">›</button></div>
+    </div>
+    <fieldset class="vybor"><legend>Что сеете</legend>
+      <label><input type="radio" name="chto" value="vershki" checked><span>Вершки<small>томаты, зелень, цветы</small></span></label>
+      <label><input type="radio" name="chto" value="koreshki"><span>Корешки<small>морковь, лук, картофель</small></span></label>
+    </fieldset>
+    <div class="setka" id="setka"></div>
+    <p class="legenda"><span><span class="z z1">✓</span> хороший день</span> <span><span class="z z-1">×</span> лучше не сеять</span> <span><span class="z z0">•</span> можно</span></p>
+    <p class="podpis"><a href="2027/">Весь 2027 год на одном листе</a></p>
+  </section>
+
+  <section aria-labelledby="z-god">
+    <h2 id="z-god">Мой год</h2>
+    <p class="podpis">Отметьте, что выращиваете, — покажу весь год и напомню в телефоне.</p>
+    <details class="kultury"><summary>Выбрать культуры <b id="skolko"></b></summary><div id="kultury"></div></details>
+    <div class="god" id="god"></div>
+    <p class="legenda" id="god-legenda"><span><i class="led"></i> у земли бывают заморозки</span> <span><i class="teper"></i> выбранный день</span></p>
+    <button class="glavnaya" id="ics" type="button">Добавить сроки в календарь телефона</button>
+  </section>
+
+  <section class="kak" aria-labelledby="z-kak">
+    <h2 id="z-kak">Откуда сроки</h2>
+    <p><b>Заморозки и тепло.</b> Взяли суточные замеры метеостанций за 2000–2021 годы и для каждого города посчитали, когда кончаются заморозки у земли и когда приходит устойчивое тепло. Сроки посева отсчитаны от этих дат. Год на год не приходится, поэтому перед высадкой смотрите прогноз.</p>
+    <p><b>Луна.</b> Фазы и знаки считаем по астрономическим формулам и сверили с обсерваторией США. А вот правило «сеять на растущую Луну, в плодородных знаках» — народный обычай, научно он не подтверждён. Верите — смотрите на Луну, не верите — сейте в любой день внутри срока.</p>
+    <p class="istochniki">Замеры: NOAA GHCN-Daily. Прогноз: <a href="https://www.met.no/en" rel="noopener">MET Norway</a>, CC BY 4.0. Города: Викиданные. Ваше место запоминает только ваше устройство; за прогнозом сайт отправляет в MET Norway координаты города.</p>
+  </section>
+</main>
+</body>
+</html>
