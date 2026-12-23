@@ -1,6 +1,6 @@
 // Без интернета: сначала сеть, нет сети - сохранённая копия. Прогноз с чужого сайта не трогаем, его помнит js/pogoda.js
-const KESH = 'sad-6';
-const YADRO = ['./', 'teplica/', 'komnatnye/', 'css/style.css', 'js/app.js', 'js/cifry.js', 'js/kalendar.js', 'js/komnatnye.js', 'js/luna.js', 'js/mesta.js', 'js/pogoda.js', 'js/razmetka.js', 'js/sroki.js', 'js/stranica.js',
+const KESH = 'sad-7';
+const YADRO = ['./', 'teplica/', 'komnatnye/', 'semena/', 'teplica/semena/', 'css/style.css', 'js/app.js', 'js/cifry.js', 'js/kalendar.js', 'js/komnatnye.js', 'js/luna.js', 'js/mesta.js', 'js/pogoda.js', 'js/razmetka.js', 'js/semena.js', 'js/shema.js', 'js/sroki.js', 'js/stranica.js', 'js/uchastok.js',
   'dannye/moskva.json', 'shrifty/onest-cyrillic-wght-normal.woff2', 'shrifty/onest-latin-wght-normal.woff2', 'manifest.webmanifest', 'ikonki/ikonka.svg'];
 
 self.addEventListener('install', (e) => {

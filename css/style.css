@@ -147,7 +147,7 @@ dialog::backdrop { background: #101f16a6; }
 dialog h2 { font-size: 1.375rem; }
 .zakryt { width: 2.75rem; height: 2.75rem; border: 0; background: none; font-size: 1.75rem; line-height: 1; }
 dialog label { display: block; margin: 1.1rem 0 .35rem; }
-#poisk { width: 100%; padding: .75rem .9rem; border: 2px solid var(--lin); border-radius: .6rem; background: #fff; font-size: 1.125rem; }
+:is(#poisk, .polya input, .polya select) { width: 100%; padding: .75rem .9rem; border: 2px solid var(--lin); border-radius: .6rem; background: #fff; font-size: 1.125rem; }
 #mesto-otvet { color: var(--ser); min-height: 1.5rem; margin-top: .4rem; }
 #najdeno button { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--lin); background: none; padding: .7rem .25rem; }
 #najdeno small { display: block; color: var(--ser); }
@@ -209,6 +209,18 @@ h3.vid { color: color-mix(in srgb, var(--c) 78%, #000); } ul.vid { columns: 10re
 :is(.sovety, .shagi, .prizn) + .podpis { margin-top: 1rem; } main > .istochniki { max-width: 42rem; margin-top: 2.5rem; }
 .itogi { max-width: 42rem; } .itogi td { width: 4rem; } .itogi thead th { white-space: nowrap; } .itogi tbody th { font-weight: 400; } .itogi .gruppa th { font-weight: 600; }
 .ssylki { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; } .ssylki a { padding: .5rem .85rem; border: 1px solid var(--lin); border-radius: 2rem; background: #fff; line-height: 1.3; text-decoration: none; } .ssylki a:hover { border-color: var(--stena); } .ssylki [aria-current] { background: var(--stena); border-color: var(--stena); color: #fff; }
+/* Сколько семян: грядка сверху и числа под ней */
+.gryadka + .gryadka { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--lin); } .gryadka:only-child :is(.zakryt, .listalka) { display: none; }
+.gryadka h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.375rem; } .gryadka .listalka b { min-width: 6.5rem; }
+.rast { flex: none; width: 1.75rem; height: 1.75rem; }
+.polya { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .75rem; } .polya label { color: var(--ser); font-size: .9375rem; line-height: 1.3; align-self: end; } .polya :is(input, select) { display: block; margin-top: .3rem; color: var(--chern); font-weight: 700; } .polya ::placeholder { color: var(--ser); font-weight: 400; opacity: 1; } .shire { grid-column: 1 / -1; }
+.shema { margin: 1.1rem 0 0; } .shema svg { display: block; width: 100%; max-height: 24rem; } .shema figcaption { margin-top: .5rem; color: var(--ser); font-size: .9375rem; line-height: 1.35; }
+.itog .sroki { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-bottom: .75rem; }
+.svoi summary { cursor: pointer; padding: .6rem 0; color: #1f6138; font-weight: 600; }
+.gotovye { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; } #karty { margin-top: 1.5rem; }
+.list .chto span { display: flex; align-items: center; gap: .35rem; padding-inline: .6rem; font-size: .9375rem; } .chto .rast { width: 1.5rem; height: 1.5rem; } /* на телефоне шириной 360 «Баклажаны» встают в пару */
+a.glavnaya { text-align: center; text-decoration: none; } .pokupki { max-width: 42rem; margin-bottom: .25rem; } .pokupki, .skolko { font-variant-numeric: normal; }
+
 .niz { max-width: 60rem; margin: auto; padding: 1.5rem 1rem 3rem; border-top: 1px solid var(--lin); } .niz h2 { font-size: 1.125rem; } .niz p { margin-top: 1rem; }
 
 /* узкие экраны: 25rem - обычный телефон, 22rem - маленький или с крупным шрифтом; широкая таблица, если не влезла, ездит вбок, названия стоят */

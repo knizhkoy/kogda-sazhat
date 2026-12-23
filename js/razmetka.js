@@ -24,10 +24,11 @@ export const krasnyj = (ms) => { const d = new Date(ms); return d.getUTCDay() ==
 const KR = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 export const kratko = (ms) => `${new Date(ms).getUTCDate()}\u00a0${KR[new Date(ms).getUTCMonth()]}`;
 export const so = (d) => (d === 2 ? 'со' : 'с'); // «со 2 мая»
+export const Bolshaya = (s) => s[0].toUpperCase() + s.slice(1);
 const odinMesyac = (r) => new Date(r.s).getUTCMonth() === new Date(r.po).getUTCMonth();
 /** «6–26 фев», «20 фев – 12 мар», «весь год», «—» */
 export const otDo = (r) => (!r ? '—' : krugom(r) ? 'весь год' : odinMesyac(r) ? `${new Date(r.s).getUTCDate()}–${kratko(r.po)}` : `${kratko(r.s)}\u00a0– ${kratko(r.po)}`);
-const tireChisla = (r) => (odinMesyac(r) ? `${new Date(r.s).getUTCDate()}–${chislo(r.po)}` : `${chislo(r.s)} – ${chislo(r.po)}`);
+export const tireChisla = (r) => (odinMesyac(r) ? `${new Date(r.s).getUTCDate()}–${chislo(r.po)}` : `${chislo(r.s)} – ${chislo(r.po)}`);
 
 /** Луна рисунком: светлая часть справа у растущей, слева у убывающей. */
 export function lunaSvg(u) {
@@ -62,7 +63,7 @@ export function polosa(M, g, R, den, [vesna, osen] = [M.v2_90, M.o2_10]) {
   return `<div class="put" style="--n:${konec.length || 1}" aria-hidden="true">${otr(nach, Date.UTC(g, 0, vesna), 'led')}${otr(Date.UTC(g, 0, osen), kon, 'led')}${cvetnye.join('')}${den ? otr(den, den, 'teper') : ''}</div>`;
 }
 
-const NE_USPEET = 'В открытом грунте здесь не успеет: лето короткое.';
+export const NE_USPEET = 'В открытом грунте здесь не успеет: лето короткое.';
 export const NE_USPEET_TEPLICA = 'Здесь не успеет даже в теплице: лето короткое.';
 /** Строки «посев на рассаду: 15 фев – 7 мар» под полосой. */
 export const stroki = (R, net = NE_USPEET) => (R.length ? `<ul>${R.map((r) => `<li style="--c:var(--${r.chto})">${NAZVANIYA[r.chto]}: ${otDo(r)}</li>`).join('')}</ul>` : `<p>${net}</p>`);
@@ -90,7 +91,7 @@ export function dela(M, arg, koren) {
   const [m, razdel] = arg.split(' '), R = rabotyMesyaca(M, +m, [...KULTURY, TEPLICA]).filter((r) => TEPLICHNYE.has(r.chto) === (razdel === 'teplica'));
   const vidy = Object.keys(NAZVANIYA).map((chto) => [chto, R.filter((r) => r.chto === chto)]).filter(([, L]) => L.length);
   const srok = (r) => `<span>${r.ot && r.do_ ? `${so(r.ot)} ${r.ot} по ${r.do_}` : r.ot ? `${so(r.ot)} ${r.ot}-го` : r.do_ ? `до ${r.do_}-го` : 'весь месяц'}</span>`;
-  return vidy.map(([chto, L]) => `<h3 class="vid" style="--c:var(--${chto})">${NAZVANIYA[chto][0].toUpperCase()}${NAZVANIYA[chto].slice(1)}${L[0].tekst ? ` ${srok(L[0])}` : ''}</h3>${
+  return vidy.map(([chto, L]) => `<h3 class="vid" style="--c:var(--${chto})">${Bolshaya(NAZVANIYA[chto])}${L[0].tekst ? ` ${srok(L[0])}` : ''}</h3>${
     L[0].tekst ? `<p>${L[0].tekst}</p>` : `<ul class="vid">${L.map((r) => `<li><a href="${koren}kultury/${r.k.id}/">${r.k.imya}</a> ${srok(r)}</li>`).join('')}</ul>`}`).join('')
     || `<p>По срокам в этом месяце ${razdel === 'teplica' ? 'в теплице дел нет' : 'сеять и сажать нечего'}.</p>`;
 }
