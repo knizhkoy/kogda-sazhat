@@ -3,15 +3,20 @@ import { KULTURY, NAZVANIYA, sroki } from './sroki.js';
 import { denLuny, sovet } from './luna.js';
 
 export const SUTKI = 86400e3;
+export const krugom = (r) => r.po - r.s > 360 * SUTKI; // работа на весь год
 export const MES = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 export const chislo = (ms) => `${new Date(ms).getUTCDate()} ${MES[new Date(ms).getUTCMonth()]}`;
 
 /** «30 декабря, 8, 12 января» - месяц один раз, а не при каждом числе. */
 export const chisla = (D) => D.map((t, i) => (D[i + 1] && new Date(D[i + 1]).getUTCMonth() === new Date(t).getUTCMonth() ? new Date(t).getUTCDate() : chislo(t))).join(', ');
 
+/** Окно комнатных - в месяцах: [3, 5] - с 1 марта по 31 мая, [11, 2] - с ноября прошлого года, половинка - середина месяца. */
+const okno = (god, [a, b]) => ({ s: Date.UTC(god - (a > b), Math.floor(a) - 1, a % 1 ? 16 : 1), po: b % 1 ? Date.UTC(god, Math.floor(b) - 1, 15) : Date.UTC(god, b, 0) });
+
 /** Работы сезона: даты - полночь по Гринвичу. Посев на рассаду может начаться в декабре прошлого года. */
-export const raboty = (m, god, kultury = KULTURY) =>
-  kultury.flatMap((k) => sroki(k, m).map((r) => ({ k, chto: r.chto, s: Date.UTC(god, 0, r.s), po: Date.UTC(god, 0, r.po) })));
+export const raboty = (m, god, kultury = KULTURY) => kultury.flatMap((k) => (k.okna
+  ? Object.entries(k.okna).map(([chto, [a, b, tekst]]) => ({ k, chto, tekst, ...okno(god, [a, b]) }))
+  : sroki(k, m).map((r) => ({ k, ...r, s: Date.UTC(god, 0, r.s), po: Date.UTC(god, 0, r.po) }))));
 
 /** pora - окно открыто сегодня, скорее закроется - выше; skoro - откроется за dney дней; proshlo - закрылось не больше недели назад: работу могла задержать погода. */
 export function sejchas(m, den, dney = 30, kultury = KULTURY) {
@@ -24,9 +29,11 @@ export function sejchas(m, den, dney = 30, kultury = KULTURY) {
   };
 }
 
+const BEZ_LUNY = new Set(['podkormka', 'pokoj', 'cvetenie', 'zapusk', 'obrezka', 'sneg', 'gotovit', 'myt']); // Луна - только про посев, посадку, пересадку и черенки
 /** Ближайшие удачные по Луне дни внутри окна работы, не раньше den. */
 export function udachnye(r, den, chas, skolko = 4) {
   const d = [];
+  if (BEZ_LUNY.has(r.chto)) return d;
   for (let t = Math.max(r.s, den); t <= r.po && d.length < skolko; t += SUTKI) {
     const x = new Date(t);
     if (sovet(denLuny(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), chas), r.k.gr === 'koren').ocenka > 0) d.push(t);
@@ -55,7 +62,7 @@ export function ics(R, imyaMesta, chas, adres) {
     L.push('BEGIN:VEVENT', `UID:${r.k.id}-${r.chto}-${data(r.s)}@kalendar-sadovoda`, `DTSTAMP:${data(Date.now())}T000000Z`,
       `DTSTART;VALUE=DATE:${data(r.s)}`, `DTEND;VALUE=DATE:${data(r.s + SUTKI)}`,
       `SUMMARY:${chistyy(`${r.k.imya}: ${NAZVANIYA[r.chto]}`)}`,
-      `DESCRIPTION:${chistyy(`${imyaMesta}. Срок: ${chislo(r.s)} – ${chislo(r.po)}.${u.length ? ` Удачные дни по Луне: ${chisla(u)}.` : ''} Подходит ли погода: ${adres}#${new Date(r.s).toISOString().slice(0, 10)}`)}`,
+      `DESCRIPTION:${chistyy(`${imyaMesta}. Срок: ${chislo(r.s)} – ${chislo(r.po)}.${u.length ? ` Удачные дни по Луне: ${chisla(u)}.` : ''}${r.tekst ? ` ${r.tekst}` : ''} ${r.tekst ? 'Что делать сегодня' : 'Подходит ли погода'}: ${adres}#${new Date(r.s).toISOString().slice(0, 10)}`)}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${chistyy(r.k.imya)}`, 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
   }
   L.push('END:VCALENDAR');

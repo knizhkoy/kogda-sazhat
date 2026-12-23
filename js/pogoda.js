@@ -2,6 +2,7 @@
 // и что он меняет в плане работ. Без страницы: проверяется в proverki/pogoda.test.mjs
 import { SUTKI, chislo, udachnye } from './kalendar.js';
 import { pamyat } from './mesta.js';
+import { V_TEPLICU } from './sroki.js';
 
 const KLYUCH = 'pogoda-2';
 const klyuch = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -51,10 +52,12 @@ export async function prognoz(m) {
 export const LIVEN = 15; // мм за сутки
 const DOZHD = 3; // мм: промочит землю на глубину мелкого посева, меньше - «небольшой», полить всё равно надо
 export const ZHARA = 30;
+const SNEG = 6; // мм воды за сутки: у Росгидромета это уже «сильный снег», на крыше - 6 кг на метр
 export const VETER = 10; // м/с в среднем за 10 минут: порывы при этом 15-18, это уже «сильный»
 // shortcut: считаем, что за день уходит половина воды, после ливня это хотя бы день; прошедшего дождя прогноз не видит, об этом сказано на странице
 const MOKRO = LIVEN / 2;
 const NOCH = { vysadka: { holod: -3, polu: 0, teplo: 5, zhara: 7 }, teplica: { teplo: 0, zhara: 2 } }; // на улице ночью холоднее - рассаде рано
+const POGODNYE = new Set(['posev', 'posadka', 'osen', 'vysadka', 'teplica', 'posev_teplica']); // у остальных работ день от прогноза не зависит
 const MELKIE = new Set(['morkov', 'svekla', 'redis', 'ukrop', 'petrushka', 'salat']);
 
 const V_DEN = ['в воскресенье', 'в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу'];
@@ -69,13 +72,17 @@ function ocenit({ k, chto }, dni, t, segodnya) {
   const noch = NOCH[chto]?.[k.st];
   if (noch != null) {
     const n = est(1, 2, 3, 4, 5).reduce((a, b) => (D(b).min < D(a).min ? b : a)), min = Math.round(D(n).min);
-    if (min < noch) return { o: 0, p: `${kogda(n) === 'завтра' ? 'этой ночью' : `в ночь ${vDen(t + n * SUTKI).replace(/^во?/, 'на')}`} ${min < 0 ? 'заморозок, ' : ''}${grad(min)}: ${chto === 'teplica' ? 'для теплицы' : 'рассаде'} нужно не ниже ${grad(noch)}` };
+    const vNoch = kogda(n) === 'завтра' ? 'этой ночью' : `в ночь ${vDen(t + n * SUTKI).replace(/^во?/, 'на')}`;
+    if (min < noch) return { o: 0, p: `${vNoch} ${min < 0 ? 'заморозок, ' : ''}${grad(min)}: ${chto === 'teplica' ? 'для теплицы' : 'рассаде'} нужно не ниже ${grad(noch)}` };
+    if (chto === 'teplica' && min <= 3) return { o: 1, p: `${vNoch} ${grad(min)}, и в теплице почти так же: укройте рассаду внутри` };
   } else {
     const sr = Math.round(srednyaya(est(0, 1, 2, 3, 4).map(D)));
     if (chto === 'osen' && sr > k.t) return { o: 0, p: `ещё тепло, в среднем ${grad(sr)}: прорастёт до морозов` };
-    if (chto !== 'osen' && sr < k.t) return { o: 0, p: `холодно, в среднем ${grad(sr)}: для всходов нужно ${grad(k.t)}` };
+    if (chto === 'posev_teplica' && sr < k.t - 5) return { o: 0, p: `холодно, в среднем ${grad(sr)}: земля в теплице ещё не прогрелась` };
+    if ((chto === 'posev' || chto === 'posadka') && sr < k.t) return { o: 0, p: `холодно, в среднем ${grad(sr)}: для всходов нужно ${grad(k.t)}` };
   }
-  if (chto !== 'teplica') {
+  const podKryshej = chto.endsWith('teplica');
+  if (!podKryshej) {
     if (D(0).mm >= LIVEN) return { o: 0, p: liven(0) };
     if (est(-4, -3, -2, -1).reduce((s, n) => s + D(n).mm * 2 ** n, 0) >= MOKRO) return { o: 0, p: 'земля ещё мокрая после дождя' };
     const n = est(...(chto === 'posev' ? [1, 2, 3] : chto === 'vysadka' ? [1] : [])).find((x) => D(x).mm >= LIVEN);
@@ -85,7 +92,7 @@ function ocenit({ k, chto }, dni, t, segodnya) {
   const zhara = Math.max(...est(0, 1, 2).map((n) => D(n).max));
   if (k.id === 'salat' && zhara >= 27) return { o: 0, p: `жара до ${grad(zhara)}: салат в ней не всходит` };
   if (zhara >= ZHARA) return { o: 1, p: `жара до ${grad(zhara)}: ${noch != null ? 'сажайте вечером и притените рассаду' : 'поливайте каждый день, пока не взойдёт'}` };
-  if (chto !== 'teplica' && D(0).mm >= 5) return { o: 1, p: `${kogda(0)} дождь, ${mm(D(0).mm)}: выберите сухие часы` };
+  if (!podKryshej && D(0).mm >= 5) return { o: 1, p: `${kogda(0)} дождь, ${mm(D(0).mm)}: выберите сухие часы` };
   if (chto !== 'posev' && chto !== 'vysadka') return { o: 2, p: '' };
   const dozhd = est(0, 1).find((n) => D(n).mm >= DOZHD);
   return { o: 2, p: dozhd != null ? `${kogda(dozhd)} дождь: поливать не придётся` : noch != null && D(0).solnce === false ? 'пасмурно: рассада приживётся легче' : '' };
@@ -93,7 +100,7 @@ function ocenit({ k, chto }, dni, t, segodnya) {
 
 /** Работа, которую пора делать в день den: подходит ли погода, а если нет - когда лучше. null - погода тут ни при чём или так далеко не видно. */
 export function poPogode(r, dni, den, segodnya, chas) {
-  if (!dni || r.chto.startsWith('rassada')) return null;
+  if (!dni || !POGODNYE.has(r.chto)) return null;
   const O = [];
   for (let t = den; dni[klyuch(t)] && dni[klyuch(t + 2 * SUTKI)]; t += SUTKI) O.push({ t, ...ocenit(r, dni, t, segodnya) });
   if (!O.length) return null;
@@ -120,3 +127,31 @@ export function rano(r, dni, den, m) {
   const mozhno = r.chto === 'vysadka' ? st === 'holod' : r.chto === 'teplica' ? st === 'teplo' : t <= 7;
   return mozhno && L.length > 7 && r.s - den <= 14 * SUTKI && srednyaya(L) >= [8, 10, 12, 15].find((x) => m[`tv${x}`] >= n + 7) && L.every((x) => x.min >= 0);
 }
+
+/** Что погода дня значит в огороде, в теплице и дома: [вид плашки, слова]. n - день года, nochi - минимумы этой и трёх следующих ночей.
+ *  Теплица: днём на солнце на 5-20° теплее улицы, ночью почти как снаружи (Пердью); от +27° растениям плохо, в солнце открывать всё (RHS).
+ *  Дом: ночью ниже +10° заносить, выносить от +13° (RHS); от мороза у окна и от батарей подальше (университет Висконсина). */
+export const SOVETY = {
+  ogorod: (p, m, n, { lunaZa }) => (n < m.v0_50 - 25 || n > m.o0_50 + 5 ? [] : [ // в саду уже или ещё что-то растёт
+    p.min <= 0 ? ['moroz', 'Заморозок: укройте посадки на ночь'] : p.min <= 2 && ['moroz', 'У земли возможен заморозок: укройте посадки'],
+    p.mm >= LIVEN && ['moroz', `Ливень: в грунт не сейте и не сажайте${lunaZa ? ', хоть Луна и за' : ''}`],
+    p.veter >= VETER && ['moroz', `Сильный ветер, ${Math.round(p.veter)}\u00a0м/с: рассаду не высаживайте`],
+    p.max >= ZHARA && ['zhara', 'Жара: поливайте вечером, рассаду притените'],
+  ]),
+  teplica: (p, m, n) => [
+    p.max <= 1 && p.mm >= SNEG && ['moroz', 'Снегопад: счистите снег с теплицы, снаружи и мягкой щёткой'],
+    n > V_TEPLICU.teplo(m) && n < m.o0_50 + 10 && p.min <= 3 && ['moroz', `Ночью ${grad(p.min)}, и в теплице почти так же: укройте посадки внутри`],
+    p.veter >= VETER && ['moroz', `Сильный ветер, ${Math.round(p.veter)}\u00a0м/с: закрепите двери и форточки`],
+    n > m.tv5 - 18 && n < m.to5 && (p.max >= ZHARA ? ['zhara', 'Жара: двери и форточки открыты и ночью, крышу притените']
+      : p.max >= 20 || (p.solnce && p.max >= 10) ? ['delaj', p.min >= 14 ? 'Двери и форточки держите открытыми и днём, и ночью' : 'Днём откройте двери и форточки, к вечеру закройте']
+      : p.mm >= DOZHD && ['delaj', 'Сыро: проветрите хотя бы час, от сырости заводится серая гниль']),
+  ],
+  komnatnye: (p, m, n, { nochi }) => {
+    const balkon = nochi.length > 2 && n > m.tv15 - 15 && n < m.to10 + 10, min = Math.min(...nochi); // дальше прогноза о ночах не судим
+    return [
+      p.min <= -15 && ['moroz', 'Мороз: отодвиньте цветы от стекла, форточку над ними не открывайте'],
+      p.max >= ZHARA && ['zhara', 'Жара: уберите цветы с южного окна, землю проверяйте каждый день'],
+      balkon && (min < 10 ? ['moroz', `Ночью до ${grad(min)}: занесите цветы с балкона`] : min >= 13 && ['delaj', 'Ночи теплее +13°: цветы можно держать на балконе, в тени']),
+    ];
+  },
+};

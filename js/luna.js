@@ -36,6 +36,13 @@ export function dolgotaLuny(ms) {
   return norm(L + s / 1e6 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * R));
 }
 
+/** Сколько часов от восхода до заката: комнатным важнее погоды. 0 - полярная ночь, 24 - полярный день. */
+export function svetlyjDen(shirota, ms) {
+  const sk = Math.asin(Math.sin(23.44 * R) * Math.sin(dolgotaSolnca(ms) * R)), f = shirota * R;
+  const c = (Math.sin(-0.833 * R) - Math.sin(f) * Math.sin(sk)) / (Math.cos(f) * Math.cos(sk));
+  return (Math.acos(Math.max(-1, Math.min(1, c))) / R / 180) * 24;
+}
+
 /** Угол между Луной и Солнцем: 0 - новолуние, 90 - первая четверть, 180 - полнолуние, 270 - последняя. */
 export const ugol = (ms) => norm(dolgotaLuny(ms) - dolgotaSolnca(ms));
 

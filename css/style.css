@@ -3,10 +3,15 @@
 
 /* Отрывной календарь на дощатой стене дачи: листок и есть главное, остальное - тихие строки */
 :root {
-  --stena: #35604a; --stena-t: #2d5440; --bumaga: #fdfdf9; --chern: #17251c; --krasn: #b82a1a; --ser: #55655a; --fon: #eff4ec; --lin: #cbd8ca;
+  --stena: #35604a; --stena-t: #2d5440; --stena-s: #d3e3d5; --bumaga: #fdfdf9; --chern: #17251c; --krasn: #b82a1a; --ser: #55655a; --fon: #eff4ec; --lin: #cbd8ca; --polosa: #e1eadc; --led: #cfe3ee; --knopka: #1f6138;
   --rassada: #3c7d45; --rassada_teplica: #3c7d45; --teplica: #3f7c9c; --vysadka: #8a5630; --posev: #9a7a10; --posadka: #8a5630; --osen: #5d4b7c;
+  --posev_teplica: #9a7a10; --sneg: #6d7f96; --gotovit: #8a5630; --myt: #2b8478;
+  --poliv: #2f7fa8; --peresadka: #8a5630; --podkormka: #3c7d45; --pokoj: #6d7f96; --obrezka: #b0632a; --cherenki: #9a7a10; --zapusk: #5d4b7c; --cvetenie: #b8406a;
   --horosho: #cfe8bf; --horosho-t: #24572a; --ploho: #f7dcd5; --ploho-t: #94230f;
 }
+/* У каждой части своя стена: огород - доски дачи, теплица - листы поликарбоната на рейках, комнатные - обои в полоску */
+[data-razdel=teplica] { --stena: #2f5f73; --stena-t: #274f61; --stena-s: #cfe3ec; --fon: #edf3f5; --lin: #c5d5dc; --polosa: #dbe7ec; --knopka: #1d5268; }
+[data-razdel=komnatnye] { --stena: #7a4a36; --stena-t: #643b2b; --stena-s: #f0dcd0; --fon: #f7f1ea; --lin: #e2d3c5; --polosa: #efe3d6; --led: #f6d3ba; --knopka: #7a4a36; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--fon); color: var(--chern); font: 1.0625rem/1.5 Onest, system-ui, sans-serif; }
@@ -17,10 +22,16 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid #e2a722; outline-offset: 2px; }
 a { color: #1f6138; }
 
-.stena { background: repeating-linear-gradient(90deg, transparent 0 108px, var(--stena-t) 108px 111px), var(--stena); color: #f4f8f1; padding: 1rem 1rem 1.75rem; }
+.stena { background: repeating-linear-gradient(90deg, transparent 0 108px, var(--stena-t) 108px 111px), var(--stena); color: #f4f8f1; padding: .75rem 1rem 1.75rem; }
+[data-razdel=teplica] .stena { background: repeating-linear-gradient(90deg, transparent 0 209px, var(--stena-t) 209px 217px), repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 1px 9px), var(--stena); }
+[data-razdel=komnatnye] .stena { background: repeating-linear-gradient(90deg, #0000001c 0 24px, transparent 24px 48px), var(--stena); }
+.razdely { max-width: 60rem; margin: 0 auto 1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.razdely a { display: grid; justify-items: center; align-content: center; gap: .15rem; min-height: 3.5rem; padding: .4rem .15rem; border-radius: .75rem; background: #ffffff24; color: #fff; font-weight: 600; font-size: .9375rem; line-height: 1.2; text-decoration: none; }
+.razdely a:hover { background: #ffffff40; } .razdely [aria-current] { background: var(--bumaga); color: var(--chern); }
+.razdely svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .razdely [aria-current] svg { color: var(--stena); }
 .shapka { max-width: 60rem; margin: auto; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
 h1 { font-size: 1.25rem; line-height: 1.25; font-weight: 700; text-wrap: balance; }
-h1 span { display: block; font-weight: 400; font-size: 1rem; color: #d3e3d5; }
+h1 span { display: block; font-weight: 400; font-size: 1rem; color: var(--stena-s); }
 .gde { display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; align-items: center; text-align: left; border: 0; border-radius: .75rem; background: #fdfdf9; color: var(--chern); padding: .5rem .9rem .5rem .6rem; font-weight: 700; }
 .gde svg { width: 1.6rem; fill: var(--krasn); grid-row: span 2; }
 .gde small { font-weight: 400; font-size: .8125rem; color: var(--ser); line-height: 1.2; }
@@ -41,10 +52,12 @@ h1 span { display: block; font-weight: 400; font-size: 1rem; color: #d3e3d5; }
 .l-nebo { display: flex; align-items: center; gap: .7rem; text-align: left; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--lin); font-size: .9375rem; line-height: 1.35; }
 .l-nebo svg { flex: none; width: 2.6rem; height: 2.6rem; }
 .l-nebo b { display: block; font-size: 1rem; }
-.l-sov { display: grid; gap: .35rem; margin-top: .8rem; text-align: left; font-size: .9375rem; line-height: 1.3; }
+.l-delo { margin-top: .7rem; text-align: left; font-size: .9375rem; line-height: 1.3; color: var(--ser); }
+.l-sov { display: grid; gap: .35rem; margin-top: .35rem; text-align: left; font-size: .9375rem; line-height: 1.3; }
 .l-sov li { display: grid; grid-template-columns: 1.6rem 1fr; gap: .5rem; align-items: center; }
+.l-sov small { display: block; font-size: .875rem; color: var(--ser); }
 .l-pogoda { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--lin); font-size: .9375rem; line-height: 1.35; }
-.moroz, .zhara { display: block; margin-top: .4rem; padding: .45rem .6rem; background: #d9ecf5; color: #11465f; font-weight: 700; border-radius: .4rem; } .zhara { background: #fbe3c4; color: #6f3600; }
+.moroz, .zhara, .delaj { display: block; margin-top: .4rem; padding: .45rem .6rem; background: #d9ecf5; color: #11465f; font-weight: 700; border-radius: .4rem; } .zhara { background: #fbe3c4; color: #6f3600; } .delaj { background: var(--horosho); color: var(--horosho-t); }
 .otorvan { position: absolute; pointer-events: none; z-index: 2; animation: otryv .42s ease-in forwards; }
 @keyframes otryv { to { transform: translate(18%, 70%) rotate(16deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .otorvan { display: none; } html { scroll-behavior: auto; } }
@@ -70,6 +83,11 @@ h3 { font-size: 1.125rem; margin: 1.75rem 0 .25rem; }
 .pogoda b { font-size: inherit; padding: .1rem .45rem .15rem; border-radius: .35rem; background: #d9ecf5; color: #11465f; box-decoration-break: clone; -webkit-box-decoration-break: clone; } .p1 b { background: #fbe3c4; color: #6f3600; } .p2 b { background: var(--horosho); color: var(--horosho-t); }
 .moe { align-self: start; grid-row: 1 / 3; grid-column: 2; border: 1px solid var(--lin); background: #fff; border-radius: 2rem; padding: .35rem .9rem; font-size: .9375rem; min-height: 2.75rem; }
 .moe[aria-pressed=true] { background: var(--stena); border-color: var(--stena); color: #fff; }
+.tekst { grid-column: 1 / -1; max-width: 42rem; margin-top: .3rem; line-height: 1.4; }
+.cvetok ul { grid-column: 1 / -1; display: grid; gap: .5rem; max-width: 42rem; margin-top: .4rem; line-height: 1.4; }
+.cvetok li { position: relative; padding-left: 1.15rem; } .cvetok li::before { content: ''; position: absolute; left: 0; top: .38em; width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); }
+.cvetok li b { font-size: 1rem; color: color-mix(in srgb, var(--c) 78%, #000); } .cvetok :is(li span, .dalshe) { color: var(--ser); font-size: .9375rem; } .cvetok .dalshe { grid-column: 1 / -1; margin-top: .45rem; }
+.yad { color: var(--ploho-t); font-weight: 600; } .rovno td { white-space: nowrap; }
 
 .esche summary { cursor: pointer; padding: .85rem 0; border-top: 1px solid var(--lin); color: #1f6138; font-weight: 600; }
 
@@ -83,7 +101,7 @@ h3 { font-size: 1.125rem; margin: 1.75rem 0 .25rem; }
 .vybor span { display: block; padding: .45rem 1rem; border: 1px solid var(--lin); border-radius: .75rem; background: #fff; font-weight: 700; line-height: 1.25; }
 .vybor small { display: block; font-weight: 400; font-size: .8125rem; color: var(--ser); }
 .vybor input:checked + span { background: var(--stena); border-color: var(--stena); color: #fff; }
-.vybor input:checked + span small { color: #d3e3d5; }
+.vybor input:checked + span small { color: var(--stena-s); }
 .vybor input:focus-visible + span { outline: 3px solid #e2a722; outline-offset: 2px; }
 .setka { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; max-width: 40rem; }
 .setka span { text-align: center; font-size: .8125rem; color: var(--ser); padding: .2rem 0; }
@@ -97,7 +115,7 @@ h3 { font-size: 1.125rem; margin: 1.75rem 0 .25rem; }
 .setka .tut { box-shadow: inset 0 0 0 3px var(--chern); }
 .legenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .75rem; font-size: .9375rem; color: var(--ser); }
 .legenda > span { display: inline-flex; align-items: center; gap: .4rem; }
-.legenda .led { width: 1.4rem; height: .9rem; background: #cfe3ee; } .legenda .teper { width: 2px; height: 1.1rem; background: var(--krasn); }
+.legenda .led { width: 1.4rem; height: .9rem; background: var(--led); } .legenda .teper { width: 2px; height: 1.1rem; background: var(--krasn); }
 .legenda[hidden] { display: none; }
 
 .kultury { margin: .75rem 0 1rem; border: 1px solid var(--lin); border-radius: .75rem; background: #fff; }
@@ -115,12 +133,13 @@ h3 { font-size: 1.125rem; margin: 1.75rem 0 .25rem; }
 .god-r ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .15rem 1rem; }
 .god-r li { padding-left: 1.1rem; position: relative; }
 .god-r li::before { content: ''; position: absolute; left: 0; top: .35em; width: .65rem; height: .65rem; border-radius: 50%; background: var(--c); }
-.put { position: relative; height: 1.1rem; margin-top: .35rem; background-color: #fff; border-radius: .3rem; overflow: hidden; }
-.put i { position: absolute; top: .2rem; bottom: .2rem; min-width: 5px; border-radius: 1rem; background: var(--c); }
-.put .led { top: 0; bottom: 0; border-radius: 0; background: #cfe3ee80; }
+.put { --h: .75rem; position: relative; height: calc(var(--n) * var(--h) + .35rem); margin-top: .35rem; background-color: #fff; border-radius: .3rem; overflow: hidden; } [data-razdel=komnatnye] .put { --h: .5rem; }
+.put i { position: absolute; top: calc(var(--d) * var(--h) + .2rem); height: calc(var(--h) - .05rem); min-width: 5px; border-radius: 1rem; background: var(--c); }
+.put :is(.led, .teper) { height: auto; }
+.put .led { top: 0; bottom: 0; border-radius: 0; background: var(--led); opacity: .5; }
 .put .teper { top: 0; bottom: 0; width: 2px; min-width: 0; border-radius: 0; background: var(--krasn); }
-.glavnaya { display: block; width: 100%; max-width: 26rem; margin-top: 1.1rem; border: 0; border-radius: .75rem; background: #1f6138; color: #fff; font-weight: 700; padding: .85rem 1rem; min-height: 3.25rem; }
-.glavnaya:hover { background: #184d2c; } .glavnaya:disabled { background: #93a498; cursor: default; }
+.glavnaya { display: block; width: 100%; max-width: 26rem; margin-top: 1.1rem; border: 0; border-radius: .75rem; background: var(--knopka); color: #fff; font-weight: 700; padding: .85rem 1rem; min-height: 3.25rem; }
+.glavnaya:hover { background: color-mix(in srgb, var(--knopka) 82%, #000); } .glavnaya:disabled { background: #93a498; cursor: default; }
 .kak p { max-width: 42rem; margin-top: .75rem; } .istochniki { color: var(--ser); font-size: .9375rem; }
 
 dialog { width: min(32rem, calc(100vw - 1.5rem)); max-height: 88vh; border: 0; border-radius: 1rem; padding: 1.1rem; color: var(--chern); background: var(--bumaga); }
@@ -134,7 +153,8 @@ dialog label { display: block; margin: 1.1rem 0 .35rem; }
 #najdeno small { display: block; color: var(--ser); }
 
 @media (min-width: 48rem) {
-  .stena { padding-top: 1.4rem; } h1 { font-size: 1.5rem; }
+  .stena { padding-top: 1rem; } h1 { font-size: 1.5rem; }
+  .razdely { margin-bottom: 1.4rem; } .razdely a { grid-auto-flow: column; justify-content: center; align-items: center; gap: .6rem; min-height: 3rem; font-size: 1.0625rem; }
   .listok { padding-inline: 1.5rem; }
   .setka :is(button, a) { min-height: 4.75rem; }
 }
@@ -175,7 +195,7 @@ thead th { border: 0; color: var(--ser); font-weight: 400; font-size: .875rem; v
 .sroki li { position: relative; padding-left: 1.35rem; } .sroki li::before { content: ''; position: absolute; left: 0; top: .35rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--c); }
 .sroki :is(span, b, small) { display: block; } .sroki b { font-size: 1.375rem; line-height: 1.25; } .sroki small { margin-top: .15rem; color: var(--ser); font-size: .9375rem; line-height: 1.35; }
 .list .os { background-color: var(--bumaga); position: static; }
-h3.vid { color: color-mix(in srgb, var(--c) 78%, #000); } ul.vid { columns: 10rem 4; column-gap: 1.25rem; margin-top: .5rem; } .vid li { break-inside: avoid; padding: .2rem 0; line-height: 1.35; } .vid span { color: var(--ser); font-size: .9375rem; white-space: nowrap; }
+h3.vid { color: color-mix(in srgb, var(--c) 78%, #000); } ul.vid { columns: 10rem 4; column-gap: 1.25rem; margin-top: .5rem; } .vid li { break-inside: avoid; padding: .2rem 0; line-height: 1.35; } .vid span { color: var(--ser); font-size: .9375rem; font-weight: 400; white-space: nowrap; }
 .dni dt { margin-top: 1rem; } .dni dd { margin: .3rem 0 0; padding: .5rem .8rem; border-radius: .5rem; font-weight: 700; font-size: 1.125rem; } .dni .d1 { background: var(--horosho); } .dni .d-1 { background: var(--ploho); }
 .spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 2rem; margin: 1rem 0 0; } .spec div { padding: .6rem 0; border-top: 1px solid var(--lin); } .spec dt { color: var(--ser); font-size: .875rem; } .spec dd { margin: 0; font-weight: 600; }
 .sovety { max-width: 42rem; margin-top: 1rem; padding-left: 1.2rem; list-style: disc; } .sovety li { margin-top: .5rem; } .sovety + .istochniki { margin-top: 1rem; }
@@ -184,7 +204,7 @@ h3.vid { color: color-mix(in srgb, var(--c) 78%, #000); } ul.vid { columns: 10re
 
 /* узкие экраны: 25rem - обычный телефон, 22rem - маленький или с крупным шрифтом; широкая таблица, если не влезла, ездит вбок, названия стоят */
 .shir { overflow-x: auto; } .shir tbody th:not([colspan]) { position: sticky; left: 0; background: var(--fon); }
-@media (max-width: 40rem) { .shir table { font-size: .75rem; } .shir :is(th, td) { padding-right: .2rem; } .shir thead th { font-size: .6875rem; } .shir td:nth-child(even) { background: #e1eadc; box-shadow: -2px 0 #e1eadc; } .list .os { font-size: .6875rem; } } /* столбцы вплотную: без подкраски «22 янв – 20 фев» читается как один срок */
+@media (max-width: 40rem) { .shir table { font-size: .75rem; } .shir :is(th, td) { padding-right: .2rem; } .shir thead th { font-size: .6875rem; } .shir td:nth-child(even) { background: var(--polosa); box-shadow: -2px 0 var(--polosa); } .list .os { font-size: .6875rem; } } /* столбцы вплотную: без подкраски «22 янв – 20 фев» читается как один срок */
 @media (max-width: 25rem) { th, td { padding-right: .4rem; } .listat button { padding-inline: .5rem; font-size: .9375rem; } .shir { margin-inline: -.6rem; } .shir :is(th, td) { padding-right: .15rem; } }
-@media (max-width: 22rem) { .listat button { padding-inline: .4rem; font-size: .875rem; } table { font-size: .78rem; } .shapka ~ .list { margin-inline: -.5rem; padding-inline: .6rem; } .setka { gap: 2px; } .setka :is(button, a) small { font-size: .6875rem; } .luna svg { display: none; } }
+@media (max-width: 22rem) { .os { font-size: .6875rem; } .razdely a, .listat button { font-size: .875rem; } .razdely { gap: .3rem; } .listat button { padding-inline: .4rem; } table { font-size: .78rem; } .shapka ~ .list { margin-inline: -.5rem; padding-inline: .6rem; } .setka { gap: 2px; } .setka :is(button, a) small { font-size: .6875rem; } .luna svg { display: none; } }
 @media (min-width: 48rem) { .list { padding-inline: 2rem; } .god12 { grid-template-columns: repeat(4, 1fr); gap: 2rem; } .god12 i { font-size: .875rem; } .list .setka a { min-height: 5.75rem; } .list .setka b { font-size: 1.375rem; } .setka a::after { top: .35rem; right: .4rem; font-size: .875rem; } }
