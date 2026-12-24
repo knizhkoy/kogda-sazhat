@@ -1,7 +1,7 @@
 // Куски страниц строкой HTML. Ими пользуются и браузер, и сборщик stranicy.mjs: вид и даты везде одни.
 import { CIFRY } from './cifry.js';
 import { chisla, chislo, krugom, raboty, udachnye } from './kalendar.js';
-import { VO_ZNAKE } from './luna.js';
+import { VO_ZNAKE, svetlyjDen } from './luna.js';
 import { KULTURY, NAZVANIYA, TEPLICA, TEPLICHNYE } from './sroki.js';
 
 export const GOD = 2027; // год готовых страниц: сменить и пересобрать
@@ -105,9 +105,16 @@ export function pary(k, M) {
   }));
 }
 
-/** Общая таблица огорода или теплицы: все культуры по порядку посева в этом месте. */
+const RASSADA = new Set(['tomat', 'perec', 'baklazhan', 'ogurec', 'kapusta-rannyaya', 'petuniya']); // чью рассаду растят чаще всего
+/** Общая таблица огорода или теплицы: все культуры по порядку посева в этом месте. razdel "rassada" - короткая, для страниц про беды рассады. */
 export function tablica(M, razdel, koren) {
-  const P = KULTURY.flatMap((k) => pary(k, M)).filter((p) => p.posev && TEPLICHNYE.has(p.vid) === (razdel === 'teplica')).sort((a, b) => a.posev.s - b.posev.s);
-  return `<table><thead><tr><th>Культура</th><th>Сеять или сажать</th><th>Высаживать рассаду</th></tr></thead><tbody>${
+  const P = KULTURY.flatMap((k) => pary(k, M)).filter((p) => p.posev && (razdel === 'rassada' ? RASSADA.has(p.k.id) && p.vid.startsWith('rassada') : TEPLICHNYE.has(p.vid) === (razdel === 'teplica'))).sort((a, b) => a.posev.s - b.posev.s);
+  return `<table><thead><tr><th>Культура</th><th>${razdel === 'rassada' ? 'Сеять' : 'Сеять или сажать'}</th><th>Высаживать рассаду</th></tr></thead><tbody>${
     P.map((p) => `<tr><th><a href="${koren}kultury/${p.k.id}/">${p.k.imya}</a>${p.pro ? ` <small>${p.pro}</small>` : ''}</th><td>${otDo(p.posev)}</td><td>${otDo(p.vys)}</td></tr>`).join('')}</tbody></table>`;
 }
+
+/** Сколько длится день в этом месте и сколько часов добавить лампой: рассаде нужно 12–16. */
+export const svet = (M) => `<table><thead><tr><th>Середина месяца</th><th>День за окном</th><th>Добавить лампой</th></tr></thead><tbody>${['Январь', 'Февраль', 'Март', 'Апрель'].map((im, i) => {
+  const h = Math.round(svetlyjDen(M.lat, Date.UTC(GOD, i, 15, 12)));
+  return `<tr><th>${im}</th><td>${h} ч</td><td>${h >= 16 ? 'не нужно' : h >= 12 ? `0–${16 - h} ч` : `${12 - h}–${16 - h} ч`}</td></tr>`;
+}).join('')}</tbody></table>`;

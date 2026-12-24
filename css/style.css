@@ -206,6 +206,8 @@ h3.vid { color: color-mix(in srgb, var(--c) 78%, #000); } ul.vid { columns: 10re
 .prizn { margin: 1rem 0 0; } .prizn div { padding: .85rem 0; border-top: 1px solid var(--lin); } .prizn dt { font-weight: 600; } .prizn dt:has(svg) { display: flex; align-items: center; gap: .75rem; } .prizn dd { max-width: 42rem; margin: .2rem 0 0; }
 .prizn svg { flex: none; width: 3rem; height: 3rem; fill: #4a3126; } .prizn .lin { fill: none; stroke: #4a3126; stroke-width: 1.3; stroke-linecap: round; } .prizn .kr { fill: #4a312633; stroke: #4a3126; stroke-width: .8; } .prizn .plot { fill: #4a312699; }
 .prizn .krasn { fill: var(--krasn); } .prizn .ryzh { fill: #b57f45; } .prizn .listik { fill: #8fb984; stroke: #3c6b36; stroke-width: 1; } .prizn .belyj { fill: #fff; stroke: #4a3126; stroke-width: 1; stroke-linejoin: round; } .prizn .svet { fill: none; stroke: var(--fon); stroke-width: 1.2; }
+/* рисунки рассады крупнее: в них важна поза */
+.prizn svg:not([viewBox="0 0 48 48"]) { width: 5rem; height: auto; } .prizn svg[viewBox="0 0 96 64"] { width: 7rem; }
 :is(.sovety, .shagi, .prizn) + .podpis { margin-top: 1rem; } main > .istochniki { max-width: 42rem; margin-top: 2.5rem; }
 .itogi { max-width: 42rem; } .itogi td { width: 4rem; } .itogi thead th { white-space: nowrap; } .itogi tbody th { font-weight: 400; } .itogi .gruppa th { font-weight: 600; }
 .ssylki { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; } .ssylki a { padding: .5rem .85rem; border: 1px solid var(--lin); border-radius: 2rem; background: #fff; line-height: 1.3; text-decoration: none; } .ssylki a:hover { border-color: var(--stena); } .ssylki [aria-current] { background: var(--stena); border-color: var(--stena); color: #fff; }
