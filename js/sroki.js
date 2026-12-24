@@ -17,9 +17,9 @@ const yug = (m) => m.iyul >= 23; // жаркое лето: поздняя кап
 // t - средняя за сутки: пока холоднее, в грунт рано (у посадки осенью - пока теплее), по ней сверяемся с прогнозом: pogoda.js. Огурцам, кабачкам и тыкве нужна почва 15, но в мае она теплее воздуха
 const K = (id, imya, vid, gr, x) => ({ id, imya, vid, gr, ...x });
 export const KULTURY = [
-  K('tomat', 'Томаты', 'овощи', 'plod', { rass: [55, 70], st: 'teplo', tepl: true }),
-  K('perec', 'Перец сладкий', 'овощи', 'plod', { rass: [70, 90], st: 'zhara', tepl: true }),
-  K('baklazhan', 'Баклажаны', 'овощи', 'plod', { rass: [72, 92], st: 'zhara', tepl: true }),
+  K('tomat', 'Томаты', 'овощи', 'plod', { rass: [55, 63], st: 'teplo', tepl: true }),
+  K('perec', 'Перец сладкий', 'овощи', 'plod', { rass: [65, 75], st: 'zhara', tepl: true }),
+  K('baklazhan', 'Баклажаны', 'овощи', 'plod', { rass: [65, 75], st: 'zhara', tepl: true }),
   K('ogurec', 'Огурцы', 'овощи', 'plod', { t: 13, rass: [22, 30], st: 'zhara', tepl: true, posev: (m) => [V_GRUNT.teplo(m), V_GRUNT.teplo(m) + 16] }),
   K('kabachok', 'Кабачки', 'овощи', 'plod', { t: 13, rass: [20, 28], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 14] }),
   K('tykva', 'Тыква', 'овощи', 'plod', { t: 13, rass: [20, 30], st: 'teplo', posev: (m) => [V_GRUNT.teplo(m) - 3, V_GRUNT.teplo(m) + 10] }),
